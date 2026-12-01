@@ -44,6 +44,16 @@ if ($method === 'POST') {
     }
 }
 
+// Ações do painel de administração. O cargo é conferido aqui, antes de qualquer outra coisa,
+// e de novo dentro de cada ação. O cargo vem do banco a cada pedido: quem perde o admin perde o acesso na hora.
+const ACOES_ADMIN = [
+    'roteiro_salvar', 'roteiro_excluir',
+    'usuarios', 'usuario_salvar', 'usuario_excluir',
+    'convites', 'convite_criar', 'convite_revogar',
+    'voz_config', 'voz_config_salvar',
+];
+if (in_array($action, ACOES_ADMIN, true)) require_admin();
+
 function require_post(): void
 {
     global $method;

@@ -200,7 +200,9 @@ function anotacoes_de(int $uid): array
 function find_convite(string $token, bool $lock = false): ?array
 {
     if (!preg_match('/^[a-f0-9]{64}$/', $token)) return null;
-    $st = db()->prepare('SELECT * FROM convites WHERE token_hash = ? AND revogado = 0 AND expira_em > NOW() AND (multiplo = 1 OR usos = 0)' . ($lock ? ' FOR UPDATE' : ''));
+    // Link de admin só vale enquanto quem criou ainda for administrador
+    $st = db()->prepare('SELECT * FROM convites WHERE token_hash = ? AND revogado = 0 AND expira_em > NOW() AND (multiplo = 1 OR usos = 0)
+        AND (is_admin = 0 OR EXISTS (SELECT 1 FROM usuarios u WHERE u.id = convites.criado_por AND u.is_admin = 1))' . ($lock ? ' FOR UPDATE' : ''));
     $st->execute([hash('sha256', $token)]);
     $c = $st->fetch();
     return $c ?: null;
